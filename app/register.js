@@ -12,8 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
-import { registerUser } from '../services/authService';
-import { useFavoritos } from '../context/favoritosContext';
+import { useGlobalContext } from '../hooks/useGlobalContext';
 import FormularioScroll from '../components/formularioScroll';
 import { validarTelefono } from '../services/refugios';
 
@@ -27,8 +26,7 @@ const colors = {
 
 const Registro = () => {
     const router = useRouter();
-    const { recargarFavoritos } = useFavoritos();
-
+    const { handleRegister: register } = useGlobalContext();
     const [nombre, setNombre] = useState('');
     const [email, setEmail] = useState('');
     const [telefono, setTelefono] = useState('');
@@ -40,7 +38,7 @@ const Registro = () => {
     const [cargando, setCargando] = useState(false);
 
     const handleRegister = async () => {
-        // Validar campos
+        
         if (!nombre.trim() || !email.trim() ||
             !password || !confirmPassword) {
             Alert.alert(
@@ -67,7 +65,7 @@ const Registro = () => {
             }
         }
 
-        // Validar email
+        
         const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!emailValido.test(email.trim())) {
@@ -75,7 +73,7 @@ const Registro = () => {
             return;
         }
 
-        // Validar contraseña
+        
         if (password.length < 6) {
             Alert.alert(
                 'Contraseña inválida',
@@ -94,17 +92,15 @@ const Registro = () => {
 
         try {
             setCargando(true);
-
-            const result = await registerUser({
+            
+            const result = await register({
                 nombre: nombre.trim(),
                 email: email.trim().toLowerCase(),
                 telefono: telefono.trim(),
                 password,
                 rol,
             });
-
-            await recargarFavoritos();
-
+            
             const destino =
                 rol === 'refugio'
                 ? '/(refugio)/posteos'

@@ -105,8 +105,7 @@ export default function NuevoAnimal() {
                 return;
             }
 
-            // El backend guarda un string URL. Las URI file:// del celular
-            // no son accesibles para otros usuarios → usamos URL pública.
+            
             let imagen = IMAGEN_DEFAULT;
 
             if (imagenUri) {

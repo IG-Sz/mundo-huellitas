@@ -19,7 +19,7 @@ const colors = {
 
 const CAPTION_HEIGHT = 40;
 
-/** Mapa estático ArcGIS (sin API key). OSM.de suele estar caído. */
+
 export function buildStaticMapUrl(lat, lng, width, height, delta = 0.012) {
     const w = Math.max(Math.round(width), 200);
     const h = Math.max(Math.round(height), 120);
@@ -41,11 +41,7 @@ export function openExternalMap(lat, lng) {
     return Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${q}`);
 }
 
-/**
- * Preview con mapa estático (ArcGIS) + pin centrado.
- * Evita react-native-maps (grilla blanca sin API key en Expo Go)
- * y react-native-webview (conflicto RNCWebView).
- */
+
 const MapaRefugio = ({
     latitude,
     longitude,

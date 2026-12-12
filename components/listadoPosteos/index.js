@@ -1,7 +1,14 @@
 import { useCallback, useState } from 'react';
-import { FlatList, TextInput, Text, View, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
+import {
+    FlatList,
+    Text,
+    TextInput,
+    View,
+    Pressable,
+} from 'react-native';
+
 import Posteo from '../posteo';
 import { getPosteos } from '../../services/posteos';
 import { getAnimales } from '../../services/animales';
@@ -23,11 +30,17 @@ const ListadoPosteos = () => {
         useCallback(() => {
             let activo = true;
 
-            Promise.all([getPosteos(), getAnimales(), listarRefugios()])
+            Promise.all([
+                getPosteos(),
+                getAnimales(),
+                listarRefugios(),
+            ])
                 .then(([posteosData, animalesData, refugiosData]) => {
                     if (!activo) return;
+
                     setPosteos(posteosData);
                     setAnimales(animalesData);
+
                     setRefugios(
                         resumenRefugiosParaFeed(
                             refugiosData,
@@ -37,7 +50,10 @@ const ListadoPosteos = () => {
                     );
                 })
                 .catch((error) => {
-                    console.log('Error al obtener posteos/animales:', error);
+                    console.log(
+                        'Error al obtener posteos/animales:',
+                        error
+                    );
                 });
 
             return () => {
@@ -46,7 +62,7 @@ const ListadoPosteos = () => {
         }, [])
     );
 
-    const posteosFiltrados = posteos.filter(posteo => {
+    const posteosFiltrados = posteos.filter((posteo) => {
         const animal = animales.find(
             (item) => String(item.id) === String(posteo.idAnimal)
         );
@@ -54,11 +70,11 @@ const ListadoPosteos = () => {
         const texto = busqueda.toLowerCase();
 
         const coincideBusqueda =
-            posteo.titulo.toLowerCase().includes(texto) ||
+            (posteo.titulo || '').toLowerCase().includes(texto) ||
             (animal && (
-                animal.nombre.toLowerCase().includes(texto) ||
-                animal.especie.toLowerCase().includes(texto) ||
-                animal.raza.toLowerCase().includes(texto)
+                (animal.nombre || '').toLowerCase().includes(texto) ||
+                (animal.especie || '').toLowerCase().includes(texto) ||
+                (animal.raza || '').toLowerCase().includes(texto)
             ));
 
         const coincideEspecie =
@@ -87,145 +103,125 @@ const ListadoPosteos = () => {
         );
     });
 
-    
-return (
-    <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-        <FlatList
-            data={posteosFiltrados}
-            ListHeaderComponent={
-                <View>
-                    <TextInput
-                        placeholder="Buscar por nombre, especie o raza..."
-                        value={busqueda}
-                        onChangeText={setBusqueda}
-                        style={{
-                            backgroundColor: '#FFFFFF',
-                            margin: 12,
-                            padding: 12,
-                            borderRadius: 10,
-                        }}
-                    />
+    return (
+        <SafeAreaView style={{ flex: 1 }}>
+            <FlatList
+                data={posteosFiltrados}
+                keyExtractor={(item) => item.id.toString()}
+                ListHeaderComponent={
+                    <View style={{ padding: 16 }}>
+                        <TextInput
+                            placeholder="Buscar por título, nombre, especie o raza..."
+                            value={busqueda}
+                            onChangeText={setBusqueda}
+                            style={{
+                                backgroundColor: '#FFFCF8',
+                                padding: 12,
+                                borderRadius: 10,
+                                marginBottom: 15,
+                            }}
+                        />
 
-                    <View style={{
-                        flexDirection: 'row',
-                        gap: 8,
-                        margin: 12,
-                        flexWrap: 'wrap',
-                    }}>
-                        {['Todas', 'Perro', 'Gato', 'Roedor'].map(especie => (
-                            <Pressable
-                                key={especie}
-                                onPress={() => setEspecieSeleccionada(especie)}
-                                style={{
-                                    backgroundColor: especieSeleccionada === especie
-                                        ? '#795548'
-                                        : '#E8DDD2',
-                                    padding: 10,
-                                    borderRadius: 20,
-                                }}
-                            >
-                                <Text style={{
-                                    color: especieSeleccionada === especie
-                                        ? '#FFFFFF'
-                                        : '#795548',
-                                }}>
-                                    {especie}
-                                </Text>
-                            </Pressable>
-                        ))}
+                        <Text>Especie</Text>
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+                            {['Todas', 'Perro', 'Gato'].map((opcion) => (
+                                <Pressable
+                                    key={opcion}
+                                    onPress={() => setEspecieSeleccionada(opcion)}
+                                    style={{ padding: 10 }}
+                                >
+                                    <Text
+                                        style={{
+                                            color: especieSeleccionada === opcion
+                                                ? '#795548'
+                                                : '#8A776B',
+                                            fontWeight: especieSeleccionada === opcion
+                                                ? 'bold'
+                                                : 'normal',
+                                        }}
+                                    >
+                                        {opcion}
+                                    </Text>
+                                </Pressable>
+                            ))}
+                        </View>
+
+                        <Text>Edad</Text>
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+                            {[
+                                'Todas',
+                                'Menor de 1 año',
+                                '1 a 3 años',
+                                'Mayor de 3 años',
+                            ].map((opcion) => (
+                                <Pressable
+                                    key={opcion}
+                                    onPress={() => setEdadSeleccionada(opcion)}
+                                    style={{ padding: 10 }}
+                                >
+                                    <Text
+                                        style={{
+                                            color: edadSeleccionada === opcion
+                                                ? '#795548'
+                                                : '#8A776B',
+                                            fontWeight: edadSeleccionada === opcion
+                                                ? 'bold'
+                                                : 'normal',
+                                        }}
+                                    >
+                                        {opcion}
+                                    </Text>
+                                </Pressable>
+                            ))}
+                        </View>
+
+                        <Text>Sexo</Text>
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+                            {['Todos', 'Macho', 'Hembra'].map((opcion) => (
+                                <Pressable
+                                    key={opcion}
+                                    onPress={() => setSexoSeleccionado(opcion)}
+                                    style={{ padding: 10 }}
+                                >
+                                    <Text
+                                        style={{
+                                            color: sexoSeleccionado === opcion
+                                                ? '#795548'
+                                                : '#8A776B',
+                                            fontWeight: sexoSeleccionado === opcion
+                                                ? 'bold'
+                                                : 'normal',
+                                        }}
+                                    >
+                                        {opcion}
+                                    </Text>
+                                </Pressable>
+                            ))}
+                        </View>
                     </View>
+                }
+                renderItem={({ item }) => {
+                    const animal = animales.find(
+                        (a) => String(a.id) === String(item.idAnimal)
+                    );
 
-                    <View style={{
-                        flexDirection: 'row',
-                        gap: 8,
-                        margin: 12,
-                        flexWrap: 'wrap',
-                    }}>
-                        {['Todas', 'Menor de 1 año', '1 a 3 años', 'Más de 3 años'].map(edad => (
-                            <Pressable
-                                key={edad}
-                                onPress={() => setEdadSeleccionada(edad)}
-                                style={{
-                                    backgroundColor: edadSeleccionada === edad
-                                        ? '#795548'
-                                        : '#E8DDD2',
-                                    padding: 10,
-                                    borderRadius: 20,
-                                }}
-                            >
-                                <Text style={{
-                                    color: edadSeleccionada === edad
-                                        ? '#FFFFFF'
-                                        : '#795548',
-                                }}>
-                                    {edad}
-                                </Text>
-                            </Pressable>
-                        ))}
-                    </View>
+                    const refugio = refugios.get(String(item.idRefugio));
 
-                    <View style={{
-                        flexDirection: 'row',
-                        gap: 8,
-                        margin: 12,
-                    }}>
-                        {['Todos', 'Hembra', 'Macho'].map(sexo => (
-                            <Pressable
-                                key={sexo}
-                                onPress={() => setSexoSeleccionado(sexo)}
-                                style={{
-                                    backgroundColor: sexoSeleccionado === sexo
-                                        ? '#795548'
-                                        : '#E8DDD2',
-                                    padding: 10,
-                                    borderRadius: 20,
-                                }}
-                            >
-                                <Text style={{
-                                    color: sexoSeleccionado === sexo
-                                        ? '#FFFFFF'
-                                        : '#795548',
-                                }}>
-                                    {sexo}
-                                </Text>
-                            </Pressable>
-                        ))}
-                    </View>
-                </View>
-            }
-            renderItem={({ item }) => {
-                const animal = animales.find(
-                    (animal) => String(animal.id) === String(item.idAnimal)
-                );
-
-                const refugioId = String(
-                    item.idUsuario || animal?.idUsuario || animal?.user_id || ''
-                );
-
-                return (
-                    <Posteo
-                        posteo={item}
-                        animal={animal}
-                        refugio={refugios.get(refugioId)}
-                    />
-                );
-            }}
-            keyExtractor={item => item.id.toString()}
-            ListEmptyComponent={
-                <View style={{
-                    padding: 20,
-                    alignItems: 'center',
-                }}>
-                    <Text style={{
-                        color: '#795548',
-                        fontSize: 16,
-                    }}>
+                    return (
+                        <Posteo
+                            posteo={item}
+                            animal={animal}
+                            refugio={refugio}
+                        />
+                    );
+                }}
+                ListEmptyComponent={
+                    <Text style={{ textAlign: 'center', padding: 20 }}>
                         No se encontraron animales.
                     </Text>
-                </View>
-            }
-        />
-    </SafeAreaView>
+                }
+            />
+        </SafeAreaView>
     );
 };
 

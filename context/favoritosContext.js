@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+
+import {
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useRef,
+    useState,
+} from 'react';
 
 import { getStoredSession } from '../services/authService';
 import {
@@ -21,26 +29,38 @@ const mismoId = (a, b) => String(a) === String(b);
 export const FavoritosProvider = ({ children }) => {
     const [favoritos, setFavoritos] = useState([]);
     const pendientes = useRef(new Set());
+    const montado = useRef(false);
 
     const recargarFavoritos = useCallback(async () => {
         const sesion = await getStoredSession();
+
         if (!sesion) {
-            setFavoritos([]);
+            if (montado.current) setFavoritos([]);
             return;
         }
 
         const lista = await getFavoritos();
-        setFavoritos(lista);
+
+        if (montado.current) {
+            setFavoritos(lista);
+        }
     }, []);
 
     useEffect(() => {
+        montado.current = true;
+
         recargarFavoritos().catch((error) => {
             console.log('No se pudieron cargar los favoritos:', error);
         });
+
+        return () => {
+            montado.current = false;
+        };
     }, [recargarFavoritos]);
 
     const toggleFavorito = async (idAnimal) => {
         const id = String(idAnimal);
+
         if (pendientes.current.has(id)) return;
 
         const yaEsta = favoritos.some((item) => mismoId(item, id));
@@ -50,7 +70,10 @@ export const FavoritosProvider = ({ children }) => {
             const lista = yaEsta
                 ? await quitarFavorito(id)
                 : await agregarFavorito(id);
-            setFavoritos(lista);
+
+            if (montado.current) {
+                setFavoritos(lista);
+            }
         } catch (error) {
             console.log('No se pudo actualizar el favorito:', error);
         } finally {
@@ -63,7 +86,12 @@ export const FavoritosProvider = ({ children }) => {
 
     return (
         <favoritosContext.Provider
-            value={{ favoritos, toggleFavorito, esFavorito, recargarFavoritos }}
+            value={{
+                favoritos,
+                toggleFavorito,
+                esFavorito,
+                recargarFavoritos,
+            }}
         >
             {children}
         </favoritosContext.Provider>

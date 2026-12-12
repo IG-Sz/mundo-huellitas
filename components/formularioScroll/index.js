@@ -1,8 +1,6 @@
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
-/**
- * Scroll de formularios que deja el campo con foco por encima del teclado.
- */
+
 export default function FormularioScroll({
     children,
     contentContainerStyle,

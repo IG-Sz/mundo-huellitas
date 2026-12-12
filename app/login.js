@@ -1,9 +1,9 @@
-
 import { useState } from 'react';
 import {
     ActivityIndicator,
     Alert,
     Pressable,
+    ScrollView,
     StyleSheet,
     Text,
     TextInput,
@@ -13,8 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useRouter } from 'expo-router';
 
-import { loginUser } from '../services/authService';
-import FormularioScroll from '../components/formularioScroll';
+import { useGlobalContext } from '../hooks/useGlobalContext';
 import { useFavoritos } from '../context/favoritosContext';
 
 const colors = {
@@ -25,10 +24,11 @@ const colors = {
     accent: '#C98276',
 };
 
+
 const Login = () => {
     const router = useRouter();
     const { recargarFavoritos } = useFavoritos();
-
+    const { handleLogin: login } = useGlobalContext();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [mostrarPassword, setMostrarPassword] = useState(false);
@@ -46,7 +46,7 @@ const Login = () => {
         try {
             setCargando(true);
 
-            const result = await loginUser({
+            const result = await login({
                 email: email.trim().toLowerCase(),
                 password,
             });
@@ -65,7 +65,7 @@ const Login = () => {
                 error.message || 'Verificá tu email y contraseña.'
             );
         } finally {
-            setCargando(false);
+                setCargando(false);
         }
     };
 
@@ -74,7 +74,10 @@ const Login = () => {
             <Stack.Screen options={{ headerShown: false }} />
 
             <SafeAreaView style={styles.container}>
-                <FormularioScroll contentContainerStyle={styles.scrollContent}>
+                <ScrollView
+                    contentContainerStyle={styles.scrollContent}
+                    keyboardShouldPersistTaps="handled"
+                    showsVerticalScrollIndicator={false}>
                         <View style={styles.header}>
                             <View style={styles.logo}>
                                 <Ionicons
@@ -206,7 +209,7 @@ const Login = () => {
                         <Text style={styles.pie}>
                             Hecho con ❤️ para quienes aman a los animales.
                         </Text>
-                </FormularioScroll>
+                    </ScrollView>
             </SafeAreaView>
         </>
     );
