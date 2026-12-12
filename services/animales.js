@@ -2,19 +2,14 @@ import { apiRequest } from './api';
 import { getCurrentUser } from './authService';
 import { normalizeAnimal, normalizeId } from './normalize';
 
-/**
- * GET /api/animales — listado público
- */
+
 export async function getAnimales() {
     const data = await apiRequest('/api/animales');
     const lista = Array.isArray(data) ? data : [];
     return lista.map(normalizeAnimal);
 }
 
-/**
- * Animales del refugio autenticado (filtra por user_id).
- * El backend no expone /mis-animales; se filtra en cliente.
- */
+
 export async function getMisAnimales() {
     const usuario = await getCurrentUser();
     if (!usuario?.id) {
@@ -29,18 +24,13 @@ export async function getMisAnimales() {
     );
 }
 
-/**
- * GET /api/animales/:id
- */
+
 export async function getAnimalById(id) {
     const data = await apiRequest(`/api/animales/${id}`);
     return normalizeAnimal(data);
 }
 
-/**
- * POST /api/animales — requiere Bearer + rol refugio
- * Body: nombre, especie, raza, edad (int), sexo, descripcion, imagen
- */
+
 export async function crearAnimal(animalData) {
     const payload = {
         nombre: String(animalData.nombre || '').trim(),
@@ -63,9 +53,7 @@ export async function crearAnimal(animalData) {
     };
 }
 
-/**
- * PUT /api/animales/:id
- */
+
 export async function actualizarAnimal(id, partial) {
     return apiRequest(`/api/animales/${id}`, {
         method: 'PUT',
@@ -73,23 +61,18 @@ export async function actualizarAnimal(id, partial) {
     });
 }
 
-/**
- * DELETE /api/animales/:id
- */
+
 export async function eliminarAnimal(id) {
     return apiRequest(`/api/animales/${id}`, {
         method: 'DELETE',
     });
 }
 
-/**
- * PUT /api/animales/:id { adoptado: true }
- * Solo el refugio dueño puede actualizarlo.
- */
+
 export async function marcarAnimalAdoptado(id) {
     await actualizarAnimal(id, { adoptado: true });
     return getAnimalById(id);
 }
 
-// Compat: nombres viejos usados en otras pantallas
+
 export const agregarAnimal = crearAnimal;

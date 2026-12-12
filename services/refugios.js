@@ -35,7 +35,7 @@ const contarPorUsuario = (lista, idUsuario, soloDisponibles = false) => {
     }).length;
 };
 
-/** Publicaciones cuyo animal no está adoptado. */
+
 const contarPublicacionesActivas = (posteos, animales, idUsuario) => {
     const id = normalizeId(idUsuario);
     const adoptados = new Set(
@@ -72,10 +72,7 @@ const validarTelefono = (telefono) => {
     return { ok: true, digitos };
 };
 
-/**
- * Refugios públicos del backend. Si el usuario logueado ya tiene
- * coordenadas en la sesión y el API todavía no, se usan esas.
- */
+
 const listarRefugios = async () => {
     const data = await apiRequest('/api/users/refugios');
     const lista = (Array.isArray(data) ? data : []).map(normalizarRefugio);
@@ -147,10 +144,7 @@ const getInfoRefugio = async (idUsuario, nombreFallback) => {
     };
 };
 
-/**
- * Nombre y publicaciones activas de cada refugio, para las tarjetas del feed.
- * La API de posteos no manda esos datos.
- */
+
 const resumenRefugiosParaFeed = (refugios, posteos, animales) => {
     const resumen = new Map();
 
@@ -168,9 +162,7 @@ const resumenRefugiosParaFeed = (refugios, posteos, animales) => {
     return resumen;
 };
 
-/**
- * Pins del mapa: solo refugios con coordenadas reales del backend.
- */
+
 const getRefugiosParaMapa = async () => {
     const [refugios, posteos, animales] = await Promise.all([
         listarRefugios(),

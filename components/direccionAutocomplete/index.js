@@ -28,7 +28,6 @@ const DireccionAutocomplete = ({
     const [buscando, setBuscando] = useState(false);
     const [mostrarLista, setMostrarLista] = useState(false);
     const [error, setError] = useState('');
-    // Solo busca si el usuario está editando el campo (no al cargar el perfil)
     const [editando, setEditando] = useState(false);
     const debounceRef = useRef(null);
     const blurTimeoutRef = useRef(null);
@@ -112,7 +111,6 @@ const DireccionAutocomplete = ({
                     placeholderTextColor="#B5A69B"
                     autoCapitalize="words"
                     onFocus={() => {
-                        // No abrir sugerencias solo por focus: hay que tipear
                     }}
                     onBlur={() => {
                         blurTimeoutRef.current = setTimeout(() => {

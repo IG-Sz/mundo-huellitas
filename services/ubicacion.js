@@ -1,11 +1,3 @@
-/**
- * Autocomplete de direcciones en Argentina vía Nominatim.
- * Las coordenadas salen de esa respuesta; no hay un listado local.
- *
- * El texto visible usa calle, localidad, provincia y país.
- * Quedan afuera el barrio, el número, el código postal y la comuna.
- */
-
 const cacheDireccion = new Map();
 
 const encabezadosNominatim = {
@@ -195,10 +187,7 @@ const reverseNominatim = async (latitude, longitude) => {
     }
 };
 
-/**
- * Texto corto para mostrar. Si hay coordenadas, rearma la dirección
- * y no usa el texto largo que ya estaba guardado.
- */
+
 const resumirUbicacionVisible = async ({ ubicacion, latitude, longitude }) => {
     const tieneCoords =
         typeof latitude === 'number' &&

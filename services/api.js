@@ -13,8 +13,6 @@ export async function apiRequest(endpoint, options = {}) {
         ...options.headers,
     };
 
-    // Si no se indicó un Content-Type, usamos JSON
-    // para las solicitudes que envían un body de texto.
     if (
         typeof options.body === 'string' &&
         !headers['Content-Type']
@@ -33,11 +31,14 @@ export async function apiRequest(endpoint, options = {}) {
             ...options,
             headers,
         });
-    } catch (error) {
-        throw new Error(
-            'No se pudo conectar con el servidor. Verificá que el backend esté corriendo y la IP en EXPO_PUBLIC_API_URL.'
-        );
-    }
+    }  catch (error) {
+    console.error('Error original de conexión:', error);
+    console.error('URL utilizada:', `${API_URL}${endpoint}`);
+
+    throw new Error(
+        'No se pudo conectar con el servidor. Verificá que el backend esté corriendo y la IP en EXPO_PUBLIC_API_URL.'
+    );
+}
 
     const raw = await response.text();
     let data = null;

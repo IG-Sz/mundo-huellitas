@@ -1,6 +1,3 @@
-/**
- * Normaliza IDs que vienen de MongoDB (_id / ObjectId / { $oid }).
- */
 export function toCoord(value) {
     if (typeof value === 'number' && Number.isFinite(value)) return value;
     if (typeof value === 'string' && value.trim() !== '') {

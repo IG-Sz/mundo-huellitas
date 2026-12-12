@@ -21,12 +21,7 @@ async function persistSession(token, user) {
     return { token, user: normalized };
 }
 
-/**
- * POST /api/users/register
- * Backend espera: nombre, email, password, rol y telefono.
- * El teléfono es obligatorio solo para refugio.
- * Responde: { message, userId, token } (sin user completo)
- */
+
 export async function registerUser(userData) {
     const payload = {
         nombre: userData.nombre,
@@ -54,10 +49,7 @@ export async function registerUser(userData) {
     return persistSession(data.token, user);
 }
 
-/**
- * POST /api/users/login
- * Responde: { message, user, token }
- */
+
 export async function loginUser(credentials) {
     const data = await apiRequest('/api/users/login', {
         method: 'POST',
@@ -81,7 +73,7 @@ export async function getCurrentUser() {
     }
 }
 
-/** Sesión válida solo si siguen el token y el usuario. Logout los borra. */
+
 export async function getStoredSession() {
     const token = await SecureStore.getItemAsync('authToken');
     if (!token) return null;
@@ -92,10 +84,7 @@ export async function getStoredSession() {
     return user;
 }
 
-/**
- * Actualiza sesión local + perfil de refugio en API si hay ubicacion/telefono.
- * PUT /api/users/profile acepta { ubicacion, telefono, latitude, longitude }.
- */
+
 export async function updateCurrentUser(partial) {
     const current = await getCurrentUser();
 
@@ -168,14 +157,15 @@ export async function clearAllLocalData() {
     await logoutUser();
 }
 
-/**
- * Solo puede devolver el usuario de la sesión actual.
- * El backend no expone GET /api/users/:id.
- */
+
 export async function getUserById(idUsuario) {
     const current = await getCurrentUser();
     if (current && normalizeId(current.id) === normalizeId(idUsuario)) {
         return current;
     }
     return null;
+}
+
+export async function getStoredToken() {
+    return await SecureStore.getItemAsync('authToken');
 }
