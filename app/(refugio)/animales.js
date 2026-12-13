@@ -1,3 +1,4 @@
+
 import { useCallback, useState } from 'react';
 import {
     ActivityIndicator,
@@ -13,8 +14,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 
-import { getMisPosteos } from '../../services/posteos';
-import { getMisAnimales, marcarAnimalAdoptado } from '../../services/animales';
+import {
+    getMisAnimales,
+    marcarAnimalAdoptado,
+} from '../../services/animales';
 import { getCurrentUser } from '../../services/authService';
 
 const colors = {
@@ -28,7 +31,8 @@ const colors = {
 
 export default function AnimalesRefugio() {
     const router = useRouter();
-    const [items, setItems] = useState([]);
+
+    const [animales, setAnimales] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState('');
     const [reloadKey, setReloadKey] = useState(0);
@@ -37,41 +41,32 @@ export default function AnimalesRefugio() {
         useCallback(() => {
             let activo = true;
 
-            const cargar = async () => {
+            const cargarAnimales = async () => {
                 try {
                     setCargando(true);
                     setError('');
 
                     const usuario = await getCurrentUser();
+
                     if (!usuario?.id) {
                         router.replace('/login');
                         return;
                     }
 
-                    const [posteos, animales] = await Promise.all([
-                        getMisPosteos(),
-                        getMisAnimales(),
-                    ]);
+                    // Esta pantalla carga exclusivamente animales.
+                    const resultado = await getMisAnimales();
 
                     if (!activo) return;
 
-                    setItems(
-                        posteos.map((posteo) => ({
-                            posteo,
-                            animal: animales.find(
-                                (animal) =>
-                                    String(animal.id) ===
-                                    String(posteo.idAnimal)
-                            ),
-                        }))
-                    );
+                    setAnimales(resultado);
                 } catch (err) {
-                    console.log('Error al cargar mis publicaciones:', err);
+                    console.log('Error al cargar mis animales:', err);
+
                     if (activo) {
-                        setItems([]);
+                        setAnimales([]);
                         setError(
                             err.message ||
-                                'No se pudieron cargar tus publicaciones.'
+                                'No se pudieron cargar tus animales.'
                         );
                     }
                 } finally {
@@ -79,7 +74,7 @@ export default function AnimalesRefugio() {
                 }
             };
 
-            cargar();
+            cargarAnimales();
 
             return () => {
                 activo = false;
@@ -89,10 +84,13 @@ export default function AnimalesRefugio() {
 
     const marcarAdoptado = (animal) => {
         Alert.alert(
-            'Marcar como adoptada',
-            `¿Confirmás que ${animal.nombre} ya fue adoptada?`,
+            'Marcar como adoptado',
+            `¿Confirmás que ${animal.nombre} ya fue adoptado?`,
             [
-                { text: 'Cancelar', style: 'cancel' },
+                {
+                    text: 'Cancelar',
+                    style: 'cancel',
+                },
                 {
                     text: 'Confirmar',
                     onPress: async () => {
@@ -103,7 +101,7 @@ export default function AnimalesRefugio() {
                             Alert.alert(
                                 'Error',
                                 err.message ||
-                                    'No se pudo marcar como adoptada.'
+                                    'No se pudo marcar como adoptado.'
                             );
                         }
                     },
@@ -115,8 +113,13 @@ export default function AnimalesRefugio() {
     if (cargando) {
         return (
             <SafeAreaView style={styles.centrado}>
-                <ActivityIndicator size="large" color={colors.primary} />
-                <Text style={styles.mensaje}>Cargando tus publicaciones...</Text>
+                <ActivityIndicator
+                    size="large"
+                    color={colors.primary}
+                />
+                <Text style={styles.mensaje}>
+                    Cargando tus animales...
+                </Text>
             </SafeAreaView>
         );
     }
@@ -124,24 +127,28 @@ export default function AnimalesRefugio() {
     return (
         <SafeAreaView edges={['top']} style={styles.container}>
             <Text style={styles.title}>Mis animales</Text>
+
             <Text style={styles.subtitle}>
-                Publicaciones de los animales de tu refugio
+                Animales registrados en tu refugio
             </Text>
 
             {error ? (
                 <View style={styles.errorBox}>
                     <Text style={styles.errorText}>{error}</Text>
+
                     <Pressable
                         style={styles.retryBtn}
                         onPress={() => setReloadKey((k) => k + 1)}
                     >
-                        <Text style={styles.retryText}>Reintentar</Text>
+                        <Text style={styles.retryText}>
+                            Reintentar
+                        </Text>
                     </Pressable>
                 </View>
             ) : (
                 <FlatList
-                    data={items}
-                    keyExtractor={(item) => String(item.posteo.id)}
+                    data={animales}
+                    keyExtractor={(item) => String(item.id)}
                     contentContainerStyle={styles.lista}
                     ListEmptyComponent={
                         <View style={styles.vacio}>
@@ -150,93 +157,89 @@ export default function AnimalesRefugio() {
                                 size={40}
                                 color={colors.secondary}
                             />
+
                             <Text style={styles.vacioTitulo}>
-                                Todavía no publicaste animales
+                                Todavía no registraste animales
                             </Text>
+
                             <Text style={styles.vacioTexto}>
-                                Tocá el + para crear la primera publicación.
+                                Tocá el + para registrar el primero.
                             </Text>
                         </View>
                     }
-                    renderItem={({ item }) => {
-                        const animalId =
-                            item.animal?.id || item.posteo.idAnimal;
+                    renderItem={({ item }) => (
+                        <View style={styles.card}>
+                            {item.imagen ? (
+                                <Image
+                                    source={{ uri: item.imagen }}
+                                    style={styles.image}
+                                    resizeMode="cover"
+                                />
+                            ) : null}
 
-                        return (
-                            <View style={styles.card}>
-                                {item.posteo.imagen ? (
-                                    <Image
-                                        source={{ uri: item.posteo.imagen }}
-                                        style={styles.image}
-                                        resizeMode="cover"
-                                    />
+                            <View style={styles.cardBody}>
+                                <Text style={styles.cardTitle}>
+                                    {item.nombre || 'Animal sin nombre'}
+                                </Text>
+
+                                <Text style={styles.cardMeta}>
+                                    {[
+                                        item.especie,
+                                        item.raza,
+                                        item.edad != null
+                                            ? `${item.edad} años`
+                                            : null,
+                                        item.sexo,
+                                    ]
+                                        .filter(Boolean)
+                                        .join(' · ')}
+                                </Text>
+
+                                {item.descripcion ? (
+                                    <Text style={styles.cardText}>
+                                        {item.descripcion}
+                                    </Text>
                                 ) : null}
-                                <View style={styles.cardBody}>
-                                    <Text style={styles.cardTitle}>
-                                        {item.posteo.titulo}
+
+                                <Text style={styles.estado}>
+                                    {item.adoptado
+                                        ? 'Adoptado'
+                                        : 'En busca de un hogar'}
+                                </Text>
+
+                                <Pressable
+                                    style={[
+                                        styles.adoptadoBtn,
+                                        item.adoptado &&
+                                            styles.adoptadoBtnDisabled,
+                                    ]}
+                                    disabled={Boolean(item.adoptado)}
+                                    onPress={() => marcarAdoptado(item)}
+                                >
+                                    <Text style={styles.botonTexto}>
+                                        {item.adoptado
+                                            ? 'Ya está adoptado'
+                                            : 'Marcar como adoptado'}
                                     </Text>
-                                    <Text
-                                        style={styles.cardText}
-                                        numberOfLines={3}
-                                    >
-                                        {item.posteo.texto}
-                                    </Text>
-                                    <Text style={styles.cardMeta}>
-                                        {item.animal
-                                            ? `${item.animal.nombre} · ${item.animal.especie}`
-                                            : 'Animal publicado'}
-                                        {item.animal?.adoptado
-                                            ? ' · Adoptada'
-                                            : ''}
-                                    </Text>
-                                    <Pressable
-                                        style={styles.editarBtn}
-                                        onPress={() =>
-                                            router.push({
-                                                pathname:
-                                                    '/(refugio)/editar-posteo',
-                                                params: { id: item.posteo.id },
-                                            })
-                                        }
-                                    >
-                                        <Text style={styles.botonTexto}>
-                                            Editar publicación
-                                        </Text>
-                                    </Pressable>
-                                    <Pressable
-                                        style={styles.adoptadoBtn}
-                                        disabled={
-                                            Boolean(item.animal?.adoptado) ||
-                                            !animalId
-                                        }
-                                        onPress={() =>
-                                            marcarAdoptado({
-                                                id: animalId,
-                                                nombre:
-                                                    item.animal?.nombre ||
-                                                    'esta mascota',
-                                            })
-                                        }
-                                    >
-                                        <Text style={styles.botonTexto}>
-                                            {item.animal?.adoptado
-                                                ? 'Ya está adoptada'
-                                                : 'Marcar como adoptada'}
-                                        </Text>
-                                    </Pressable>
-                                </View>
+                                </Pressable>
                             </View>
-                        );
-                    }}
+                        </View>
+                    )}
                 />
             )}
 
             <Pressable
                 style={styles.fab}
-                onPress={() => router.push('/(refugio)/nuevo-posteo')}
-                accessibilityLabel="Nueva publicación"
+                onPress={() =>
+                    router.push('/(refugio)/nuevo-animal')
+                }
+                accessibilityLabel="Nuevo animal"
             >
-                <Ionicons name="add" size={28} color="#FFFFFF" />
+                <Ionicons
+                    name="add"
+                    size={28}
+                    color="#FFFFFF"
+                />
             </Pressable>
         </SafeAreaView>
     );
@@ -342,30 +345,31 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         color: colors.primary,
     },
+    cardMeta: {
+        fontSize: 13,
+        color: colors.primary,
+        fontWeight: '600',
+    },
     cardText: {
         fontSize: 14,
         color: colors.secondary,
         lineHeight: 20,
     },
-    cardMeta: {
+    estado: {
         fontSize: 13,
-        color: colors.primary,
+        color: colors.secondary,
         fontWeight: '600',
         marginTop: 4,
     },
-    editarBtn: {
-        marginTop: 10,
-        backgroundColor: colors.primary,
-        borderRadius: 12,
-        paddingVertical: 12,
-        alignItems: 'center',
-    },
     adoptadoBtn: {
-        marginTop: 8,
+        marginTop: 10,
         backgroundColor: colors.accent,
         borderRadius: 12,
         paddingVertical: 12,
         alignItems: 'center',
+    },
+    adoptadoBtnDisabled: {
+        backgroundColor: colors.secondary,
     },
     botonTexto: {
         color: '#FFFFFF',
