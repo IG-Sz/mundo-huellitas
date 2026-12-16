@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import {
@@ -17,14 +17,87 @@ import {
     resumenRefugiosParaFeed,
 } from '../../services/refugios';
 
+import {
+    storeData,
+    getData,
+} from '../../services/asyncStorage';
+
+const CLAVE_FILTROS = 'filtrosPosteos';
+
 const ListadoPosteos = () => {
     const [posteos, setPosteos] = useState([]);
     const [animales, setAnimales] = useState([]);
     const [refugios, setRefugios] = useState(new Map());
+
     const [busqueda, setBusqueda] = useState('');
     const [especieSeleccionada, setEspecieSeleccionada] = useState('Todas');
     const [edadSeleccionada, setEdadSeleccionada] = useState('Todas');
     const [sexoSeleccionado, setSexoSeleccionado] = useState('Todos');
+
+    const [filtrosCargados, setFiltrosCargados] = useState(false);
+
+    // Recuperar filtros guardados
+    useEffect(() => {
+        let activo = true;
+
+        const cargarFiltros = async () => {
+            try {
+                const filtros = await getData(CLAVE_FILTROS);
+
+                if (!activo) return;
+
+                if (filtros) {
+                    setBusqueda(filtros.busqueda ?? '');
+                    setEspecieSeleccionada(
+                        filtros.especieSeleccionada ?? 'Todas'
+                    );
+                    setEdadSeleccionada(
+                        filtros.edadSeleccionada ?? 'Todas'
+                    );
+                    setSexoSeleccionado(
+                        filtros.sexoSeleccionado ?? 'Todos'
+                    );
+                }
+            } catch (error) {
+                console.log('Error al recuperar los filtros:', error);
+            } finally {
+                if (activo) {
+                    setFiltrosCargados(true);
+                }
+            }
+        };
+
+        cargarFiltros();
+
+        return () => {
+            activo = false;
+        };
+    }, []);
+
+    useEffect(() => {
+        if (!filtrosCargados) return;
+
+        const guardarFiltros = async () => {
+            try {
+                await storeData(CLAVE_FILTROS, {
+                    busqueda,
+                    especieSeleccionada,
+                    edadSeleccionada,
+                    sexoSeleccionado,
+                });
+            } catch (error) {
+                console.log('Error al guardar los filtros:', error);
+            }
+        };
+
+        guardarFiltros();
+    }, [
+        filtrosCargados,
+        busqueda,
+        especieSeleccionada,
+        edadSeleccionada,
+        sexoSeleccionado,
+    ]);
 
     useFocusEffect(
         useCallback(() => {
